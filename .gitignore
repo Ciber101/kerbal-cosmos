@@ -1,0 +1,16 @@
+setup/python/
+GameData/KerbalCosmos/PluginData/*.bin
+GameData/KerbalCosmos/PluginData/Textures/
+GameData/KerbalCosmos/PluginData/Cache/
+GameData/KerbalCosmos/PluginData/dso_models.cfg
+GameData/KerbalCosmos/PluginData/tex_stats.cfg
+GameData/KerbalCosmos/PluginData/wiki.txt
+GameData/KerbalCosmos/PluginData/galaxy_bulge.txt
+GameData/KerbalCosmos/PluginData/*.log
+__pycache__/
+GameData/KerbalCosmos/PluginData/*.txt
+GameData/KerbalCosmos/PluginData/*.cfg
+GameData/KerbalCosmos/PluginData/*.se
+GameData/KerbalCosmos/PluginData/build/
+*.pdb
+*.mdb

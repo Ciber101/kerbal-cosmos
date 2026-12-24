@@ -1,0 +1,81 @@
+// Kerbal Cosmos gas and ice giants, shared source (same subset as terrain_core.kcs, whose noise it uses): the colour of the
+// cloud tops at a point of the unit sphere, y = rotation axis. gen_terrain.py makes the C# and the HLSL of it.
+//   belts and zones of uneven width; winds that shear, so that everything is drawn out east and west and folds where two winds
+//   meet; oval storms with a pale collar that wind the clouds round them; a string of small pale ovals; darker, mottled poles.
+// Parameters (gXx) come from gen_terrain.py's GIANT list: gKind 0 lively (Jupiter), 1 hazy (Saturn), 2 ice giant, 3 hot.
+FN float Flat(float a, float n, uint s) { return Noise(7.31f, a * n, 3.17f, s) + 0.5f * Noise(1.71f, a * n * 2.3f, 9.2f, s + 1u) + 0.28f * Noise(4.4f, a * n * 5.3f, 2.6f, s + 2u); }
+
+// fine: distance between two points asked for, on the unit sphere (nothing finer than that is worked out)
+FN void GiantKC(float x, float y, float z, float fine)
+{
+    uint s = (uint)gSeed;
+    float lat = asin(clamp(y, -1.0f, 1.0f)) * 0.63661977f, cl = sqrt(max(0.0f, 1.0f - y * y));
+    float live = gKind < 0.5f ? 1.0f : gKind < 1.5f ? 0.45f : gKind < 2.5f ? 0.4f : 0.7f;
+    float px = x, py = y, pz = z, spot = 0.0f, collar = 0.0f, pale = 0.0f;
+    // storms: the first is the great one (if this planet has one), then lesser ones, then the string of small pale ovals
+    for (int i = 0; i < 26; i++)
+    {
+        uint h = Mix32(s + 0x3c6ef372u + (uint)i * 0x9e3779b9u);
+        float a0 = U01(h), a1 = U01(Mix32(h + 1u)), a2 = U01(Mix32(h + 2u)), a3 = U01(Mix32(h + 3u));
+        bool great = i == 0, row = i >= 12;
+        if (great ? a3 > gStorm : row ? a3 > gStorm * 1.1f : a3 > gStorm * 0.9f) continue;
+        float r1 = U01(Mix32(s + 77u)), sl = great ? (a0 < 0.5f ? -1.0f : 1.0f) * (0.28f + 0.16f * a2) : row ? (r1 < 0.5f ? 1.0f : -1.0f) * (0.42f + 0.12f * r1) + 0.012f * (a2 - 0.5f) : (a0 - 0.5f) * 1.45f;
+        float lo = a1 * 6.2831853f, size = great ? 0.13f + 0.09f * a2 : row ? 0.018f + 0.012f * a2 : 0.022f + 0.05f * a2 * a2;
+        float sla = sin(sl * 1.5707963f), cla = cos(sl * 1.5707963f), so = sin(lo), co = cos(lo);
+        if (x * cla * co + y * sla + z * cla * so < 0.6f) continue;
+        float u = (z * co - x * so) / size, v = (y * cla - (x * co + z * so) * sla) / (size * (great ? 0.52f : 0.6f)), q = u * u + v * v;
+        if (q > 9.0f) continue;
+        // the clouds go round it: the place to look at is turned about its middle, most near the rim
+        float turn = (sl > 0.0f ? 1.0f : -1.0f) * (great ? 3.4f : 2.2f) * exp(-q * 0.9f), ct = cos(turn), st = sin(turn);
+        float du = (u * ct - v * st - u) * size, dv = (u * st + v * ct - v) * size * 0.55f;
+        px += -so * du - sla * co * dv; py += cla * dv; pz += co * du - sla * so * dv;
+        float m = 1.0f - smoothstep(0.30f, 1.15f, q), rim = smoothstep(0.75f, 1.2f, q) * (1.0f - smoothstep(1.3f, 2.6f, q));
+        if (row || (!great && a0 * 7.0f - floor(a0 * 7.0f) < 0.45f)) pale = max(pale, m); else spot = max(spot, m);
+        collar = max(collar, rim * (great ? 1.0f : 0.5f));
+    }
+    // how far detail may go
+    float oc = clamp(log2(0.4f / max(1e-6f, fine) / 14.0f), 0.0f, 7.0f);
+    // waves that move whole belts, then eddies folded twice into each other, drawn out along the winds
+    float w0 = Noise(px * 1.7f, py * 3.1f, pz * 1.7f, s + 11u), w1 = Noise(px * 5.0f, py * 15.0f, pz * 5.0f, s + 12u);
+    float ax = Noise(px * 6.0f, py * 19.0f, pz * 6.0f, s + 21u), ay = Noise(px * 6.0f, py * 19.0f, pz * 6.0f, s + 22u), az = Noise(px * 6.0f, py * 19.0f, pz * 6.0f, s + 23u);
+    float qx = px * 11.0f + 1.5f * ax, qy = py * 40.0f + 1.7f * ay, qz = pz * 11.0f + 1.5f * az;
+    float bx = Noise(qx, qy, qz, s + 31u), by = Noise(qx, qy, qz, s + 32u), bz = Noise(qx, qy, qz, s + 33u);
+    float rx = qx * 1.9f + 1.6f * bx, ry = qy * 1.7f + 1.9f * by, rz = qz * 1.9f + 1.6f * bz, amp = 0.55f, eddy = 0.0f;
+    for (int k = 0; k < 7; k++)
+    {
+        float w = clamp(oc - (float)k, 0.0f, 1.0f); if (w <= 0.0f) break;
+        float n = Noise(rx, ry, rz, s + 41u + (uint)k); eddy += w * amp * n; amp *= 0.52f;
+        float t = rx; rx = rx * 1.93f + 0.7f * n; ry = ry * 2.05f + 0.9f * n; rz = rz * 1.93f + 0.15f * t * 0.0f;
+    }
+    eddy *= 0.55f + 0.9f * saturate(0.5f + 1.1f * Noise(px * 3.3f, py * 9.0f, pz * 3.3f, s + 25u));      // stormy stretches and quiet ones
+    float calm = 1.0f - smoothstep(0.55f, 0.9f, abs(lat));
+    float la = lat + live * (0.030f * w0 + 0.013f * w1 + 0.011f * ay + 0.009f * by + 0.010f * eddy * calm) + 0.012f * (1.0f - live) * w0;
+    // belts: uneven, a few broad and many narrow ones, edges sharp where the winds are strong
+    float v0 = Flat(la, gBands * 0.42f, s + 51u), belt = smoothstep(-0.16f, 0.20f, v0 + 0.10f * eddy * live), thin = Flat(la, gBands * 2.1f, s + 61u);
+    float mid = smoothstep(-0.2f, 0.5f, Flat(la, gBands * 0.23f, s + 71u) + 0.08f * w1);
+    float r = lerp(gR1, gR2, belt), g = lerp(gG1, gG2, belt), b = lerp(gB1, gB2, belt);
+    r = lerp(r, gR3, 0.55f * mid); g = lerp(g, gG3, 0.55f * mid); b = lerp(b, gB3, 0.55f * mid);
+    // a coloured edge here and there, where a belt meets a zone
+    float edge = 4.0f * belt * (1.0f - belt) * smoothstep(0.05f, 0.45f, Flat(la, gBands * 0.31f, s + 81u) + 0.15f * ay) * live;
+    r = lerp(r, gR4, 0.45f * edge); g = lerp(g, gG4, 0.45f * edge); b = lerp(b, gB4, 0.45f * edge);
+    float tone = 1.0f + 0.10f * thin * (0.4f + 0.6f * live) + live * (0.16f + 0.26f * belt) * eddy + live * 0.07f * bx;
+    // poles: belts fade into a darker, mottled cap
+    float cap = smoothstep(0.60f, 0.86f, abs(lat) + 0.03f * w1), mott = Noise(px * 13.0f + ax, py * 13.0f + ay, pz * 13.0f + az, s + 91u) + 0.6f * Noise(px * 29.0f + 2.0f * bx, py * 29.0f + 2.0f * by, pz * 29.0f + 2.0f * bz, s + 92u);
+    float pr = 0.55f * gR3 + 0.35f * gR2 + 0.02f, pg = 0.55f * gG3 + 0.35f * gG2 + 0.03f, pb = 0.55f * gB3 + 0.35f * gB2 + 0.05f, pt = 1.0f + 0.22f * live * mott;
+    if (gKind > 1.5f && gKind < 2.5f) { pr = 0.75f * gR1 + 0.2f; pg = 0.75f * gG1 + 0.2f; pb = 0.75f * gB1 + 0.2f; pt = 1.0f; }      // (ice giants: a pale haze over the poles)
+    r = lerp(r * tone, pr * pt, 0.8f * cap); g = lerp(g * tone, pg * pt, 0.8f * cap); b = lerp(b * tone, pb * pt, 0.8f * cap);
+    // ice giants: hardly a belt to be seen under the haze, bright wisps of cloud high up along a few latitudes
+    float haze = gKind < 0.5f ? 0.0f : gKind < 1.5f ? 0.42f : gKind < 2.5f ? 0.60f : 0.2f;
+    float mr = 0.5f * (gR1 + gR3), mg = 0.5f * (gG1 + gG3), mb = 0.5f * (gB1 + gB3); r = lerp(r, mr, haze); g = lerp(g, mg, haze); b = lerp(b, mb, haze);
+    if (gKind > 1.5f && gKind < 2.5f)
+    {
+        float wis = smoothstep(0.30f, 0.75f, Flat(la, 6.0f, s + 101u)) * smoothstep(0.15f, 0.6f, Noise(px * 3.0f, py * 2.0f, pz * 3.0f, s + 103u) + 0.5f * bx + 0.4f * eddy) * gStorm;
+        r = lerp(r, 0.93f, 0.7f * wis); g = lerp(g, 0.96f, 0.7f * wis); b = lerp(b, 0.98f, 0.7f * wis);
+        r *= 1.0f - 0.45f * spot; g *= 1.0f - 0.38f * spot; b *= 1.0f - 0.22f * spot; spot = 0.0f; collar *= 0.35f;
+    }
+    r = lerp(r, gR1 * 1.10f + 0.03f, 0.55f * collar); g = lerp(g, gG1 * 1.10f + 0.03f, 0.55f * collar); b = lerp(b, gB1 * 1.10f + 0.03f, 0.55f * collar);
+    float in_ = 1.0f + 0.25f * eddy + 0.12f * bx;
+    r = lerp(r, gR4 * in_, 0.85f * spot); g = lerp(g, gG4 * in_, 0.85f * spot); b = lerp(b, gB4 * in_, 0.85f * spot);
+    r = lerp(r, 0.35f + 0.65f * gR1, 0.7f * pale); g = lerp(g, 0.35f + 0.65f * gG1, 0.7f * pale); b = lerp(b, 0.35f + 0.65f * gB1, 0.7f * pale);
+    sR = saturate(r); sG = saturate(g); sB = saturate(b); sA = 0.0f; sW = 0.0f;
+}
