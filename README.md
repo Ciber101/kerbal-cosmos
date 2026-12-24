@@ -8,15 +8,30 @@ land on those exactly like you land on the Moon. Real stars and galaxies come fr
 **Your own KSP stays as it is.** The setup copies it into a new folder of your choice and puts Kerbal Cosmos into the
 copy. Your KSP and your SpaceEngine are only read, never changed. To get rid of Kerbal Cosmos, delete the new folder.
 
-## What you need
+## STOP: you MUST have all of this BEFORE you begin
 
-* Windows with DirectX 11 (KSP's default), and room for a second copy of your KSP plus 3 GB
-* **KSP 1.12.5** (Steam, GOG or Epic; the DLCs come along)
-* **SpaceEngine** (the version on Steam). None of its files are in this download. The setup reads the star catalogs, the
-  galaxy and nebula pictures and the descriptions from your copy.
-* **Real Solar System** with its textures, **Kopernicus** and the few mods those two need. All of them are free and
-  [CKAN](https://github.com/KSP-CKAN/CKAN/releases) installs them together. The list is in [MODS.md](MODS.md), also with
-  the mods that make planets look better.
+**Kerbal Cosmos does not work without every single thing on this list.** None of it is in this download.
+
+| You MUST have | Where from |
+|---|---|
+| **KSP 1.12.5** (exactly this version, on Windows with DirectX 11) | Steam, GOG or Epic. The DLCs come along but are not needed. |
+| **SpaceEngine** (your own bought copy, installed) | Steam. The setup reads the star catalogs, the galaxy and nebula pictures and the descriptions from it. |
+| **Real Solar System** and **RSS-Textures** | [CKAN](https://github.com/KSP-CKAN/CKAN/releases), free |
+| **Kopernicus** | CKAN, free |
+| **Modular Flight Integrator** | CKAN, free |
+| **KSPTextureLoader** and **KSPBurst** | CKAN, free |
+| **Module Manager** | CKAN, free |
+| **Harmony 2** | CKAN, free |
+| Room on the disk for a second copy of your KSP plus 3 GB | |
+
+Choose "Real Solar System" in CKAN and it brings all the other mods on this list along.
+
+**Where the mods go:** does your KSP have them already? Then they are copied along. If not, put them into the **new** game that
+the setup makes (step 5 below), not into your normal KSP: Real Solar System replaces Kerbin and its whole system.
+**Do not start the new game before the setup says that every required mod is there.**
+
+**You really want these too**, or planets look bare: Scatterer, EVE Redux, RSSVE, Parallax Continued. And SMURFF, or stock
+rockets hardly reach orbit from the real Earth. The full list, with all optional and paid mods, is in [MODS.md](MODS.md).
 
 ## Install
 

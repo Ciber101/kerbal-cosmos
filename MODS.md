@@ -5,7 +5,10 @@ Kerbal Cosmos does not include any other mod. Install these yourself (CKAN finds
 All of them go into the game that the setup made, not into your own KSP. In CKAN press "Add new" in the list of games and
 choose the new folder first.
 
-## Required
+## Required: you MUST have ALL of these BEFORE you start the game
+
+**If a single one is missing, Kerbal Cosmos does not work.** You also need your own copy of **KSP 1.12.5** and of
+**SpaceEngine**.
 
 | Mod | Why |
 |---|---|
@@ -16,8 +19,8 @@ choose the new folder first.
 | [Module Manager](https://ksp.sarbian.com/jenkins/job/ModuleManager/) | Changes to configuration files. |
 | [Harmony 2](https://github.com/KSPModdingLibs/HarmonyKSP/releases) (folder `000_Harmony`) | Changes to KSP's code while it runs. |
 
-CKAN installs all of them when you choose "Real Solar System". The setup checks each one and says what is missing.
-SpaceEngine is not a mod but is needed as well: see the README.
+CKAN installs all of them when you choose "Real Solar System". The setup checks each one and says what is missing: press
+**Check again** until nothing is, and only then start the game.
 
 ## Strongly recommended (these do the important work)
 
