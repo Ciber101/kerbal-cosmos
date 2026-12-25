@@ -61,14 +61,13 @@ partial class KCSetup
     static bool Mentions(string f, string word) { try { return File.Exists(f) && Encoding.GetEncoding(28591).GetString(File.ReadAllBytes(f)).IndexOf(word, StringComparison.Ordinal) >= 0; } catch (Exception) { return false; } }
     static string KspVersion(string k) { try { Match m = Regex.Match(File.ReadAllText(Path.Combine(k, "readme.txt")), @"^\s*Version\s+(\d+\.\d+\.\d+)", RegexOptions.Multiline); return m.Success ? m.Groups[1].Value : null; } catch (Exception) { return null; } }
     static string ModVersion(string kc) { try { Match m = Regex.Match(File.ReadAllText(Path.Combine(kc, "KerbalCosmos.version")), "\"VERSION\"\\s*:\\s*\\{([^}]*)\\}"); return m.Success ? string.Join(".", Regex.Matches(m.Groups[1].Value, @"\d+").Cast<Match>().Take(3).Select(x => x.Value)) : null; } catch (Exception) { return null; } }
-    const string CKAN = "https://github.com/KSP-CKAN/CKAN/releases";
     static readonly string[,] NEEDED =                                      // what to look for in GameData, its name, where it is
     {
         { "ModuleManager*.dll", "Module Manager", "https://ksp.sarbian.com/jenkins/job/ModuleManager/" }, { "000_Harmony/0Harmony.dll", "Harmony 2", "https://github.com/KSPModdingLibs/HarmonyKSP/releases" },
         { "Kopernicus/Plugins/Kopernicus.dll", "Kopernicus", "https://github.com/Kopernicus/Kopernicus/releases" }, { "ModularFlightIntegrator/*.dll", "Modular Flight Integrator", "https://ksp.sarbian.com/jenkins/job/ModularFlightIntegrator/" },
         { "RealSolarSystem/RealSolarSystem.cfg", "Real Solar System", "https://github.com/KSP-RO/RealSolarSystem/releases" }, { "RSS-Textures/*", "Real Solar System's textures (RSS-Textures)", "https://github.com/KSP-RO/RSS-Textures/releases" }
     };
-    static readonly string[,] NICE = { { "ParallaxContinued/*", "Parallax Continued" }, { "Scatterer/Scatterer.dll", "Scatterer" }, { "EnvironmentalVisualEnhancements/Plugins/*", "EVE Redux" }, { "RSSVE/*", "RSSVE" } };
+    static readonly string[,] NICE = { { "ParallaxContinued/*", "Parallax Continued" }, { "Scatterer/config/config.cfg", "Scatterer (with its settings)" }, { "EnvironmentalVisualEnhancements/Plugins/*", "EVE Redux" }, { "RSSVE/*", "RSSVE" } };
     /// <summary>Mods that move or replace the home planets, by their folder in GameData.</summary>
     static readonly string[,] CLASH = { { "KSRSS", "KSRSS" }, { "JNSQ", "JNSQ" }, { "GPP", "Galileo's Planet Pack" }, { "GPP_Secondary", "GPP Secondary" }, { "OPM", "Outer Planets Mod" }, { "SigmaDimensions", "Sigma Dimensions" }, { "BeyondHome", "Beyond Home" }, { "MPE", "Minor Planets Expansion" }, { "Principia", "Principia" } };
 
@@ -76,8 +75,7 @@ partial class KCSetup
     static List<string[]> Missing(string k)
     {
         var l = new List<string[]>(); for (int i = 0; i < NEEDED.GetLength(0); i++) if (!Any(k, NEEDED[i, 0])) l.Add(new[] { NEEDED[i, 1], NEEDED[i, 2] });
-        string kop = Path.Combine(k, "GameData", "Kopernicus", "Plugins", "Kopernicus.dll"); if (Mentions(kop, "KSPTextureLoader") && !Any(k, "KSPTextureLoader/*")) l.Add(new[] { "KSPTextureLoader", "https://github.com/Phantomical/KSPTextureLoader/releases" });
-        if ((Mentions(kop, "KSPTextureLoader") || Mentions(kop, "KSPBurst")) && !Any(k, "000_KSPBurst/*")) l.Add(new[] { "KSPBurst", "https://github.com/KSPModdingLibs/KSPBurst/releases" }); return l;
+        string kop = Path.Combine(k, "GameData", "Kopernicus", "Plugins", "Kopernicus.dll"); if (Mentions(kop, "KSPTextureLoader") && !Any(k, "KSPTextureLoader/*")) l.Add(new[] { "KSPTextureLoader", "https://github.com/Phantomical/KSPTextureLoader/releases" }); return l;
     }
     static List<string> Clashes(string k) { var l = new List<string>(); for (int i = 0; i < CLASH.GetLength(0); i++) if (Directory.Exists(Path.Combine(k, "GameData", CLASH[i, 0]))) l.Add(CLASH[i, 0]); return l; }
     static string ClashName(string dir) { for (int i = 0; i < CLASH.GetLength(0); i++) if (CLASH[i, 0] == dir) return CLASH[i, 1]; return dir; }

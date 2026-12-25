@@ -26,7 +26,7 @@ P
 </assembly>
 P
   printf '1 ICON "%s"\n1 24 "%s"\n' "$T/kc.ico" "$T/kc.manifest" > "$T/kc.rc"; "${WINDRES:-x86_64-w64-mingw32-windres}" -O res "$T/kc.rc" "$T/kc.res"
-  mcs -target:winexe -optimize+ -win32res:"$T/kc.res" -out:"setup/Kerbal Cosmos Setup.exe" -r:System.Windows.Forms -r:System.Drawing -r:System.IO.Compression -r:System.IO.Compression.FileSystem setup/Setup.cs setup/Copy.cs setup/Install.cs
+  mcs -sdk:4.6.1-api -target:winexe -optimize+ -win32res:"$T/kc.res" -out:"setup/Kerbal Cosmos Setup.exe" -r:System.Windows.Forms -r:System.Drawing -r:System.IO.Compression -r:System.IO.Compression.FileSystem setup/Setup.cs setup/Copy.cs setup/Install.cs setup/Mods.cs
   rm -rf "$T"; echo "built setup/Kerbal Cosmos Setup.exe"
 }
 if [ "$1" = setup ]; then build_setup; exit 0; fi

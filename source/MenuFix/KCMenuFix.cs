@@ -190,8 +190,8 @@ namespace KerbalCosmos
                     if (mgrOpen != null)
                     {
                         Type mgr = mgrOpen.MakeGenericType(t);
-                        MethodInfo getList = mgr.GetMethod("GetObjectList", BindingFlags.Static | BindingFlags.Public | BindingFlags.FlattenHierarchy);
-                        if (getList != null) items = getList.Invoke(null, null) as IEnumerable;
+                        FieldInfo list = mgr.GetField("ObjectList", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy);      // (in the free and the paid version)
+                        if (list != null) items = list.GetValue(null) as IEnumerable;
                     }
                 }
                 int n = 0;

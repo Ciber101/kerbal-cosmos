@@ -113,17 +113,22 @@ namespace KerbalCosmos
         {
             try
             {
-                if (__instance == null || __instance.sun == null || __instance.sun.bodyName == null || !__instance.sun.bodyName.StartsWith("KC_")) return;
-                if (__instance.sunFlare != null) { __instance.sunFlare.brightness = 0f; __instance.sunFlare.enabled = false; }
+                if (__instance == null || __instance.sun == null || __instance.sun.bodyName == null || __instance.sunFlare == null) return;
+                if (__instance.sun.bodyName.StartsWith("KC_")) { __instance.sunFlare.brightness = 0f; __instance.sunFlare.enabled = false; return; }
+                // KSP's own flare of the home Sun (Scatterer, when it is there, has another one: FlarePost): always the same size, it stayed a big blinking dot
+                // however far away the view was. Out there the star field draws the Sun like any other star. (KSP sets the brightness again every frame)
+                if (HomeSunFar()) __instance.sunFlare.brightness = 0f;
             }
             catch (Exception) { }
         }
+        /// <summary>The view is so far from the home Sun that it is one star among the others.</summary>
+        static bool HomeSunFar() { return KCCam.ProxyView || KCCam.IsFar || KCMap.Deep || KCProxies.CruiseOn && HighLogic.LoadedSceneIsFlight; }
         static void FlarePost(object __instance)
         {
             try
             {
                 if (Planetarium.fetch == null || fSource.GetValue(__instance) as CelestialBody != Planetarium.fetch.Sun) return;
-                if (!(KCCam.ProxyView || KCCam.IsFar || KCMap.Deep || (KCProxies.CruiseOn && HighLogic.LoadedSceneIsFlight))) return;
+                if (!HomeSunFar()) return;
                 fRendering.SetValue(__instance, false);
                 Material m = fMat.GetValue(__instance) as Material; if (m != null) m.SetFloat("renderSunFlare", 0f);
             }

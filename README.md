@@ -8,9 +8,20 @@ land on those exactly like you land on the Moon. Real stars and galaxies come fr
 **Your own KSP stays as it is.** The setup copies it into a new folder of your choice and puts Kerbal Cosmos into the
 copy. Your KSP and your SpaceEngine are only read, never changed. To get rid of Kerbal Cosmos, delete the new folder.
 
+## Easiest way: let your AI agent install it
+
+Do you use an AI agent that can work on your PC (Claude, ChatGPT, Copilot, Gemini, Cursor or another one)? Paste this:
+
+> Install the KSP mod Kerbal Cosmos for me. Read https://github.com/Ciber101/kerbal-cosmos/blob/main/INSTALL-WITH-AI.md and follow it.
+> Ask me before you download anything big, and do not change my own KSP or my SpaceEngine.
+
+It downloads the mod, runs the setup, gets the other mods and checks that all is there. You still need your own KSP and your own SpaceEngine.
+No agent? The setup does nearly everything by itself too: go on reading.
+
 ## STOP: you MUST have all of this BEFORE you begin
 
-**Kerbal Cosmos does not work without every single thing on this list.** None of it is in this download.
+**Kerbal Cosmos does not work without every single thing on this list.** None of it is in this download. The two games you must own.
+The mods the setup can get for you: button **Get the mods...** (step 5 below).
 
 | You MUST have | Where from |
 |---|---|
@@ -19,19 +30,20 @@ copy. Your KSP and your SpaceEngine are only read, never changed. To get rid of 
 | **Real Solar System** and **RSS-Textures** | [CKAN](https://github.com/KSP-CKAN/CKAN/releases), free |
 | **Kopernicus** | CKAN, free |
 | **Modular Flight Integrator** | CKAN, free |
-| **KSPTextureLoader** and **KSPBurst** | CKAN, free |
+| **KSPTextureLoader** and **KSPCommunityFixes** | CKAN, free |
 | **Module Manager** | CKAN, free |
 | **Harmony 2** | CKAN, free |
-| Room on the disk for a second copy of your KSP plus 3 GB | |
+| Room on the disk for a second copy of your KSP plus 3 GB, and 12 GB more for all the mods of the full look | |
 
-Choose "Real Solar System" in CKAN and it brings all the other mods on this list along.
 
-**Where the mods go:** does your KSP have them already? Then they are copied along. If not, put them into the **new** game that
+**Where the mods go:** does your KSP have them already? Then they are copied along. If not, they go into the **new** game that
 the setup makes (step 5 below), not into your normal KSP: Real Solar System replaces Kerbin and its whole system.
 **Do not start the new game before the setup says that every required mod is there.**
 
-**You really want these too**, or planets look bare: Scatterer, EVE Redux, RSSVE, Parallax Continued. And SMURFF, or stock
-rockets hardly reach orbit from the real Earth. The full list, with all optional and paid mods, is in [MODS.md](MODS.md).
+**No clouds? Bare planets?** Clouds, haze, rocks, grass and trees come from other free mods: EVE Redux, RSSVE, Scatterer and Parallax
+Continued. Without them the Earth has no clouds either, not even in the main menu. The videos were made with them and some more from the list. **Get the mods... > Full look**
+brings them all, and SMURFF, without which stock rockets hardly reach orbit from the real Earth. The full list, with all optional
+and paid mods, is in [MODS.md](MODS.md).
 
 ## Install
 
@@ -42,9 +54,12 @@ rockets hardly reach orbit from the real Earth. The full list, with all optional
    is needed and how much there is.
 4. Press **Make the game**. You can stop at any time and go on later. The first time the setup downloads a private
    Python with numpy and pillow (about 40 MB, into `%LOCALAPPDATA%\KerbalCosmos`), which reads SpaceEngine's files.
-5. When your KSP does not have Real Solar System yet, the setup says what is missing. Put it into the **new** game: in CKAN
-   press "Add new" in the list of games, choose the new folder, install "Real Solar System". Then press **Check again**.
+5. Press **Get the mods...** and choose **Full look** (about 5 GB to download) or the **Smaller download** (0.7 GB). The setup gets the free
+   mod manager CKAN from its own page and lets it put everything into the **new** game. Then it says that nothing is missing.
+   (You know CKAN and want to choose yourself? See [MODS.md](MODS.md), then press **Check again**.)
 6. Start the game with the icon on your desktop. The first start takes some minutes longer than later ones.
+   The mods ask a few things once: a texture cache (No is fine), Kopernicus about terrain detail (OK), and in the Space Center two windows of the
+   toolbar mods (choose "Focus follows mouse" and Accept, then "Hide this window at startup").
 
 What does not come along: KSP's launcher, screenshots, logs, caches, folders that look like backups, and mods that change
 the home planets (you can keep those with a tick). The new game does not use Steam: no playing time, no overlay, no cloud.

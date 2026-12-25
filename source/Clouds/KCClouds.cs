@@ -102,7 +102,9 @@ namespace KerbalCosmos
         static bool Handled { get { return fHandlers != null && mUnload != null && fLoaded != null && fNear != null && fFar != null && fHanBody != null; } }
         public static bool Ready { get { return fInst != null && fName != null; } }
         public static bool Volumetric { get { return tVol != null; } }
-        public static IList<CloudsObject> Objects { get { return EVEManager.GenericEVEManager<CloudsObject>.GetObjectList(); } }
+        // (the free version has the list but no question for it: a call of GetObjectList failed there, and with it all clouds of other planets)
+        static readonly FieldInfo fObjects = typeof(EVEManager.GenericEVEManager<CloudsObject>).GetField("ObjectList", ALL); static readonly List<CloudsObject> none = new List<CloudsObject>();
+        public static IList<CloudsObject> Objects { get { return (fObjects != null ? fObjects.GetValue(null) as List<CloudsObject> : null) ?? none; } }
 
         /// <summary>Replaces a body's cloud layers (none: removes them). near: planet radii at which they appear.</summary>
         public static bool Set(CelestialBody cb, List<ConfigNode> nodes, double near)
@@ -151,7 +153,7 @@ namespace KerbalCosmos
         public static bool AddConfig(string kind, ConfigNode node)
         {
             Type t = eve.GetType(kind == "EVE_LIGHTNING_CONFIG" ? "Atmosphere.LightningConfig" : kind == "EVE_PARTICLE_FIELD_CONFIG" ? "Atmosphere.ParticleFieldConfig" : "?"); if (t == null) return false;
-            var list = typeof(EVEManager.GenericEVEManager<>).MakeGenericType(t).GetMethod("GetObjectList", ALL).Invoke(null, null) as System.Collections.IList; PropertyInfo nm = t.GetProperty("Name", ALL); MethodInfo load = t.GetMethod("LoadConfigNode", ALL), apply = t.GetMethod("Apply", ALL); if (list == null || nm == null || load == null) return false;
+            var list = typeof(EVEManager.GenericEVEManager<>).MakeGenericType(t).GetField("ObjectList", ALL).GetValue(null) as System.Collections.IList; PropertyInfo nm = t.GetProperty("Name", ALL); MethodInfo load = t.GetMethod("LoadConfigNode", ALL), apply = t.GetMethod("Apply", ALL); if (list == null || nm == null || load == null) return false;
             string name = node.GetValue("name"); for (int i = list.Count - 1; i >= 0; i--) if ((string)nm.GetValue(list[i], null) == name) list.RemoveAt(i);
             object o = Activator.CreateInstance(t, true); load.Invoke(o, new object[] { node }); if (apply != null) apply.Invoke(o, null); list.Add(o); return true;
         }
@@ -415,7 +417,7 @@ namespace KerbalCosmos
         private delegate Vector2 UVFace(Utils.CubemapWrapper w, Vector3 v, out CubemapFace face);
         private static readonly FieldInfo fCube = AccessTools.Field(typeof(Utils.CubemapWrapper), "cubemap");
         private static readonly FieldInfo fList = AccessTools.Field(typeof(Utils.CubemapWrapper), "texList");
-        private static readonly FieldInfo fCfg = AccessTools.Field(typeof(Utils.CubemapWrapper), "cubemapWrapperConfig");
+        private static readonly FieldInfo fCfg = AccessTools.Field(typeof(Utils.CubemapWrapper), "cubemapWrapperConfig"); private static FieldInfo fCfgType;
         private static readonly FieldInfo fTex = AccessTools.Field(typeof(Utils.TextureWrapper), "textureValue");
         private static readonly UVFace uvFace = MakeUVFace();
         private static readonly Dictionary<Texture2D, Texture2D> proxies = new Dictionary<Texture2D, Texture2D>();
@@ -455,8 +457,8 @@ namespace KerbalCosmos
             {
                 if (uvFace == null || fCube == null || fList == null || fCfg == null) return true;
                 if ((Cubemap)fCube.GetValue(__instance) != null) return true;
-                var cfg = (Utils.CubemapWrapperConfig)fCfg.GetValue(__instance);
-                if (cfg == null || cfg.Type == Utils.TextureTypeEnum.RGB2_CubeMap) return true;
+                object cfg = fCfg.GetValue(__instance); if (cfg == null) return true;             // (a type the free version does not have)
+                if (fCfgType == null) fCfgType = AccessTools.Field(cfg.GetType(), "type"); if (fCfgType == null || (Utils.TextureTypeEnum)fCfgType.GetValue(cfg) == Utils.TextureTypeEnum.RGB2_CubeMap) return true;
                 var list = (Texture2D[])fList.GetValue(__instance); if (list == null) return true;
                 CubemapFace face;
                 Vector2 uv = uvFace(__instance, normalizedSphereVector, out face);
