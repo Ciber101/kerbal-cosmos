@@ -47,7 +47,7 @@ and paid mods, is in [MODS.md](MODS.md).
 
 ## Install
 
-1. Download the newest **Kerbal-Cosmos-….zip** from the [releases page](https://github.com/Ciber101/kerbal-cosmos/releases/latest) and unzip **all of it** anywhere, but not into KSP.
+1. Download Kerbal Cosmos (the green button **Code**, then **Download ZIP**, or the zip on the [releases page](https://github.com/Ciber101/kerbal-cosmos/releases)) and unzip **all of it** anywhere, but not into KSP.
 2. Start **setup/Kerbal Cosmos Setup.exe**. It is not signed, so Windows may say that it protected your PC: "More info",
    then "Run anyway". It needs no administrator rights.
 3. The setup finds KSP and SpaceEngine by itself, or press Browse. Choose where the new game goes. It shows how much room
