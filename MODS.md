@@ -1,7 +1,7 @@
 # Mods
 
-Kerbal Cosmos does not include any other mod. The easy way: press **Get the mods...** in the setup when the game is made. It gets
-everything under "Required" and "Strongly recommended" with CKAN.
+Kerbal Cosmos does not include any other mod. The easy way: press **Get the mods...** in the setup when the game is made. With CKAN it
+gets everything under "Required" and "Strongly recommended", and with the choice **Everything** nearly all of the rest of this page too (not the paid ones).
 
 **By yourself, with CKAN:** all of them go into the game that the setup made, not into your own KSP. Press "Add new" in CKAN's list of games
 and choose the new folder first. When you install Real Solar System, CKAN shows a page of recommended mods with ticks already set:

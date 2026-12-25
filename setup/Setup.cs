@@ -5,7 +5,7 @@
 //                --ksp <folder> --se <folder>     your KSP and SpaceEngine (none: looked for)      --no-se    without SpaceEngine
 //                --no-saves   --keep-clashes   --no-shortcut   --force (build the data again)   --remove (takes the mod out of --into / --update)
 //                --auto  starts at once, closes when all is well       --batch  the same without any question (exit code 0: well, 1: wrong, 2: stopped)
-//                --mods full|small|needed    gets the other mods as well (Mods.cs), into the new game or the one to update
+//                --mods everything|full|small|needed    gets the other mods as well (Mods.cs), into the new game or the one to update
 //                --stop-after <n>  breaks a copy off after n files (for tests)
 // Build: build.sh (mcs, and windres for the icon and the manifest: without one Windows takes everything called "Setup" for an installer
 // and asks for administrator rights).
@@ -155,7 +155,7 @@ partial class KCSetup : Form
     /// <summary>Looks at all folders. False: it cannot be done like this.</summary>
     bool Checks(bool speak)
     {
-        bool good = true, nice2 = false; int miss2 = 0; Action<bool, string> line = (ok, s) => { if (!ok) good = false; if (speak) Say((ok ? " ok       " : " PROBLEM  ") + s, ok ? OK : BAD); }; Action<string> note = s => { if (speak) Say(" note     " + s, NOTE); };
+        bool good = true; Action<bool, string> line = (ok, s) => { if (!ok) good = false; if (speak) Say((ok ? " ok       " : " PROBLEM  ") + s, ok ? OK : BAD); }; Action<string> note = s => { if (speak) Say(" note     " + s, NOTE); };
         Way w = Is; string k = KspRoot(ksp.Text), s0 = SeRoot(se.Text), t = Target, from = w == Way.Update ? t : k; bool made = w != Way.New && t != null || GameCopy.State(t ?? "") == "done"; ready = null;
         if (speak)
         {
@@ -175,7 +175,7 @@ partial class KCSetup : Form
                 Say("          KSP needs all of them with Kerbal Cosmos." + (n ? " Your KSP does not have them, so they have to go into the NEW game\n          when it is made (not into your own KSP)." : ""), col);
                 Say(n ? "          Make the game first. Then press \"Get the mods...\" here: that gets them all." : "          Press \"Get the mods...\" below: that gets them all. (Or use CKAN yourself, see MODS.md.)", col);
             }
-            var nice = new List<string>(); for (int i = 0; i < NICE.GetLength(0); i++) if (!Any(from, NICE[i, 0])) nice.Add(NICE[i, 1]); miss2 = miss.Count; nice2 = nice.Count > 0; if (nice.Count > 0) note("Planets look much better with " + string.Join(", ", nice) + " (free: \"Get the mods...\"" + (w == Way.New ? " when the game is made" : "") + ", or see MODS.md)");
+            var nice = new List<string>(); for (int i = 0; i < NICE.GetLength(0); i++) if (!Any(from, NICE[i, 0])) nice.Add(NICE[i, 1]); if (nice.Count > 0) note("Planets look much better with " + string.Join(", ", nice) + " (free: \"Get the mods...\"" + (w == Way.New ? " when the game is made" : "") + ", or see MODS.md)");
             if (Inside(root, Path.Combine(from, "GameData"))) line(false, "The unzipped download lies in KSP's GameData folder: KSP would load it twice. Move it somewhere else.");
             if (w == Way.New && saves.Checked && !HasRss(from) && Directory.Exists(Path.Combine(from, "saves"))) note("Your saved games are from the small Kerbin. In the new game the real Earth is in its place, and craft on it or near\n          it would be inside the Earth. For a clean start take the tick at \"saved games\" away. (Your own KSP keeps them.)");
             if (miss.Count == 0 && made) ready = t;
@@ -187,7 +187,7 @@ partial class KCSetup : Form
             else { string st = GameCopy.State(t), had; bool half = st == "copying"; saves.Enabled = !half; if (st == "done") line(false, "There is a finished Kerbal Cosmos game in this folder: take the second choice to update it, or another folder."); if (half) { note("A copy was begun here and not finished. Press the button and it goes on."); bool f = filling; filling = true; if (GameCopy.Mark(t).TryGetValue("saves", out had)) saves.Checked = had == "yes"; filling = f; } if (t.IndexOf("OneDrive", IC) >= 0) note("This folder is in OneDrive, which would upload the whole game. Another place is better."); if (st != "done") Measure(k, t); }
         }
         else if (scan != null) { scan.Stop = true; scan = null; }
-        if (speak) Say(ready != null && ModVersion(Path.Combine(ready, "GameData", "KerbalCosmos")) != null && w != Way.New ? "\nThis game has everything it needs." : ""); play.Visible = ready != null && Directory.Exists(Path.Combine(ready, "GameData", "KerbalCosmos", "Plugins")); models.Visible = made && s0 != null && Script(t) != null; mods.Visible = made && w != Way.New && (miss2 > 0 || nice2); return good;
+        if (speak) Say(ready != null && ModVersion(Path.Combine(ready, "GameData", "KerbalCosmos")) != null && w != Way.New ? "\nThis game has everything it needs." : ""); play.Visible = ready != null && Directory.Exists(Path.Combine(ready, "GameData", "KerbalCosmos", "Plugins")); models.Visible = made && s0 != null && Script(t) != null; mods.Visible = made && w != Way.New; return good;
     }
 
     GameCopy Plan(string k, string t) { var c = new GameCopy(k, t) { Saves = saves.Checked, Skip = root }; if (fit.Visible && fit.Checked) foreach (string x in Clashes(k)) c.NotThese.Add(x); return c; }
@@ -244,7 +244,7 @@ partial class KCSetup : Form
                 {
                     if (plan != null) CopyGame(plan, have); else { string b = GameCopy.Backup(t, x => { }); if (b != null) Say("Backup of the saved games: " + b); }
                     PutIn(t, s, force); if (plan != null) { GameCopy.SetMark(t, "done", plan.From, plan.Saves); Remember(t); if (link) Shortcut(t); } else if (GameCopy.State(t) != null) Remember(t);
-                    string set = Arg("--mods"); if (set == FULL || set == SMALL || set == NEEDED_ONLY) GetMods(t, set); else if (set != null) throw new SetupStop("--mods needs one of: full, small, needed");
+                    string set = Arg("--mods"); if (set == ALL_OF_IT || set == FULL || set == SMALL || set == NEEDED_ONLY) GetMods(t, set); else if (set != null) throw new SetupStop("--mods needs one of: everything, full, small, needed");
                 }
             }
             catch (SetupCancel) { stopped = true; }

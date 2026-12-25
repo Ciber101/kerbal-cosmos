@@ -33,7 +33,7 @@ The mods the setup can get for you: button **Get the mods...** (step 5 below).
 | **KSPTextureLoader** and **KSPCommunityFixes** | CKAN, free |
 | **Module Manager** | CKAN, free |
 | **Harmony 2** | CKAN, free |
-| Room on the disk for a second copy of your KSP plus 3 GB, and 12 GB more for all the mods of the full look | |
+| Room on the disk for a second copy of your KSP plus 3 GB, and up to 18 GB more for the mods | |
 
 
 **Where the mods go:** does your KSP have them already? Then they are copied along. If not, they go into the **new** game that
@@ -54,7 +54,8 @@ and paid mods, is in [MODS.md](MODS.md).
    is needed and how much there is.
 4. Press **Make the game**. You can stop at any time and go on later. The first time the setup downloads a private
    Python with numpy and pillow (about 40 MB, into `%LOCALAPPDATA%\KerbalCosmos`), which reads SpaceEngine's files.
-5. Press **Get the mods...** and choose **Full look** (about 5 GB to download) or the **Smaller download** (0.7 GB). The setup gets the free
+5. Press **Get the mods...** and choose **Everything** (about 7 GB to download: the full look, and buildings, engine flames, sound, cockpits, tools and
+   hundreds of parts), **Full look** (5 GB) or the **Smaller download** (0.7 GB). The setup gets the free
    mod manager CKAN from its own page and lets it put everything into the **new** game. Then it says that nothing is missing.
    (You know CKAN and want to choose yourself? See [MODS.md](MODS.md), then press **Check again**.)
 6. Start the game with the icon on your desktop. The first start takes some minutes longer than later ones.
@@ -210,6 +211,16 @@ The important ones are behind the galaxy button in the toolbar. All of them are 
 * Galaxies turn, and every star moves along its own small ellipse as it goes round, so millions of years pass smoothly.
   Small galaxies go round big ones (the Magellanic Clouds round the Milky Way), pairs go round their common centre, and all
   others are on long ways of their own through their groups.
+
+## Change it, improve it, share it
+
+Kerbal Cosmos is open source under the [MIT License](LICENSE): **anyone may change it, build on it and share their own version**, for free or not,
+without asking. Only the license text has to stay with it. All of the source code is here, in `source` and `setup`.
+
+* Something is broken or could be better? Open an [issue](https://github.com/Ciber101/kerbal-cosmos/issues).
+* You made it better? Send a pull request, or keep your own fork.
+* The license covers what is in this repository. KSP, SpaceEngine and its data, and the other mods belong to their makers and have their own terms:
+  do not put any of them into your version.
 
 ## Building from source
 

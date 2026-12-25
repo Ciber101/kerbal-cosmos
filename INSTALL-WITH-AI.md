@@ -8,7 +8,7 @@ You find the folders, start it, read what it says and tell the player in plain w
 * The player needs their **own KSP 1.12.5** and their **own copy of SpaceEngine** (the version on Steam), both installed. Check that first.
   When one is missing, say so and stop. Do not look for copies of either game anywhere else.
 * Never change the player's own KSP or SpaceEngine. The setup only reads them and makes a **new** game in a new folder.
-* Ask before big downloads: all the mods for the full look are about 5 GB (12 GB on the disk), the small set about 0.7 GB (2 GB on the disk).
+* Ask before big downloads, and which set the player wants: everything is about 7 GB (18 GB on the disk), the full look about 5 GB (12 GB on the disk), the small set about 0.7 GB (2 GB on the disk).
 * No administrator rights: start everything as the normal user. CKAN refuses to work as administrator.
 * KSP and CKAN must be closed while the setup works.
 * The setup is not signed. When Windows or a virus scanner stops it, tell the player and let them decide. Do not switch protection off.
@@ -45,6 +45,7 @@ It takes from a few minutes to an hour, depending on the size of the player's KS
 |---|---|
 | `--new <folder>` | makes the new game there. When it stopped half way, the same command goes on where it was |
 | `--update <folder>` | brings a game this setup made up to date (its saved games are backed up first) |
+| `--mods everything` | the full look, and buildings, engine flames, sound, cockpits, tools and hundreds of parts: what the mod is played and tested with. Mods that cannot be had are left out and named in the log |
 | `--mods full` | gets all the mods it needs, and clouds, air, light, rocks, grass and trees |
 | `--mods small` | the same without the ground cover. `--mods needed`: only what it cannot do without, no clouds |
 | `--ksp <folder>`, `--se <folder>` | when the setup does not find KSP or SpaceEngine by itself |

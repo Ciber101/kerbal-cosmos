@@ -22,7 +22,31 @@ partial class KCSetup
         { "Deferred", "zzz_Deferred/*", "2" }, { "TUFX", "TUFX/*", "2" }, { "BetterTimeWarpCont", "BetterTimeWarp/*", "2" }, { "SMURFF", "SMURFF/*", "2" }, { "KSPBurst", "000_KSPBurst/*", "4" }, { "ParallaxContinued", "ParallaxContinued/*", "4" },
         { "ParallaxContinued-Terrain-Textures", "Parallax_StockTerrainTextures/*", "4" }, { "ParallaxContinued-Scatter-Textures", "Parallax_StockScatterTextures/*", "4" }, { "ParallaxContinued-Planet-Textures", "Parallax_StockPlanetTextures/*", "4" }
     };
-    const string FULL = "full", SMALL = "small", NEEDED_ONLY = "needed";
+    // the rest of what Kerbal Cosmos is played and tested with: buildings, flames, sound, cockpits, tools and parts (CKAN's name, its folder). Nothing hangs on them: one that
+    // cannot be had is left out. Not here: paid mods, and those for other planet packs
+    static readonly string[,] MORE =
+    {
+        { "KerbalKonstructs", "KerbalKonstructs" }, { "KSCSwitcher", "KSCSwitcher" }, { "DistantObject-default", "DistantObject" }, { "DistantObject", "DistantObject" },
+        { "PlanetShine", "PlanetShine" }, { "PlanetShine-Config-Default", "PlanetShine" }, { "Singularity", "Singularity" }, { "Firefly", "Firefly" }, { "TexturesUnlimited", "000_TexturesUnlimited" },
+        { "ReStock", "ReStock" }, { "Waterfall", "Waterfall" }, { "StockWaterfallEffects", "StockWaterfallEffects" }, { "WaterfallRestock", "WaterfallRestock" },
+        { "RocketSoundEnhancement", "RocketSoundEnhancement" }, { "RocketSoundEnhancement-Config-Default", "RocketSoundEnhancementDefault" }, { "Chatterer", "Chatterer" },
+        { "ChattererExtended", "Chatterer/ChattererExtended.version" }, { "ThroughTheEyesOfaKerbal", "ThroughTheEyes" }, { "FreeIva", "FreeIva" }, { "RasterPropMonitor", "JSI" },
+        { "RasterPropMonitor-Core", "JSI" }, { "Reviva", "Reviva" }, { "CameraTools", "CameraTools" }, { "Trajectories", "Trajectories" }, { "KerbalEngineerRedux", "KerbalEngineer" },
+        { "KerbalJointReinforcementContinued", "KerbalJointReinforcement" }, { "TweakScaleRescaled", "TweakScale" }, { "HUDReplacer", "HUDReplacer" }, { "ZTheme", "ZTheme" },
+        { "VaporCones", "VaporCones" }, { "ConformalDecals", "ConformalDecals" }, { "DiRT", "DiRT" }, { "MirrorShields", "MirrorShields" }, { "KerbalizedFlagpack", "KerbalizedFlagpack" },
+        { "HangerExtenderExtended", "FShangarExtender" }, { "CustomBarnKit", "CustomBarnKit" }, { "HideEmptyTechNodes", "HideEmptyTechTreeNodes" }, { "CommunityTechTree", "CommunityTechTree" },
+        { "BallisticFoxsLukewarmTUFXProfile", "Fox's Profiles" }, { "BallisticFoxsNeutralTUFXProfile", "Fox's Profiles" }, { "BallisticFoxsVintageTUFXProfile", "Fox's Profiles" },
+        { "C1ustasTUFXProfiles", "Adiri's TUFX Profiles" }, { "NearFutureAeronautics", "NearFutureAeronautics" }, { "NearFutureConstruction", "NearFutureConstruction" },
+        { "NearFutureElectrical", "NearFutureElectrical" }, { "NearFutureElectrical-Core", "NearFutureElectrical" }, { "NearFutureProps", "NearFutureProps" },
+        { "NearFuturePropulsion", "NearFuturePropulsion" }, { "NearFutureSolar", "NearFutureSolar" }, { "NearFutureSolar-Core", "NearFutureSolar" }, { "NearFutureSpacecraft", "NearFutureSpacecraft" },
+        { "FarFutureTechnologies", "FarFutureTechnologies" }, { "KerbalAtomics", "KerbalAtomics" }, { "KerbalAtomics-NTRModSupport", "KerbalAtomicsLH2NTRModSupport" }, { "CryoTanks", "CryoTanks" },
+        { "HeatControl", "HeatControl" }, { "SystemHeat", "SystemHeat" }, { "SystemHeat-Converters", "SystemHeatConverters" }, { "SystemHeat-FissionEngines", "SystemHeatFissionEngines" },
+        { "SystemHeat-FissionReactors", "SystemHeatFissionReactors" }, { "SystemHeat-Harvesters", "SystemHeatHarvesters" }, { "StationPartsExpansionRedux", "StationPartsExpansionRedux" },
+        { "StationPartsExpansionRedux-IVAs", "StationPartsExpansionReduxIVAs" }, { "KerbalPlanetaryBaseSystems", "PlanetaryBaseInc" }, { "PlanetsideExplorationTechnologies", "Benjee10_MMSEV" },
+        { "OPTSpacePlaneMain", "OPT" }, { "OPTReconfig", "OPT_Reconfig" }, { "ProceduralParts", "ProceduralParts" }, { "KerBalloons", "KerBalloons" }, { "DeepFreeze", "REPOSoftTech/DeepFreeze" },
+        { "SillyPhotonDrives", "SillyPhotonDrives" }
+    };
+    const string FULL = "full", SMALL = "small", NEEDED_ONLY = "needed", ALL_OF_IT = "everything";
 
     /// <summary>Which set (null: none).</summary>
     string AskMods()
@@ -30,9 +54,9 @@ partial class KCSetup
         string got = null; using (var f = new Form { Text = "Get the mods", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Font = Font, Padding = new Padding(12) })
         {
             var p = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill }; f.Controls.Add(p);
-            p.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(520, 0), Margin = new Padding(3, 3, 3, 10), Text = "This gets the free program CKAN and lets it put the mods into\n" + Target + "\n\nEvery mod comes from its own author's page." + (Is == Way.Into ? "" : " Your own KSP is not touched.") + " Mods that are there already stay as they are." });
-            foreach (string[] o in new[] { new[] { FULL, "Full look\nclouds, air, light, rocks, grass and trees   (download about 5 GB, 12 GB on the disk)" }, new[] { SMALL, "Smaller download\nclouds, air and light, plain ground   (download about 0.7 GB, 2 GB on the disk)" }, new[] { NEEDED_ONLY, "Only what it cannot do without\nno clouds, no haze   (download about 0.5 GB, 1.5 GB on the disk)" }, new[] { null, "Cancel" } })
-            { string id = o[0]; var b = new Button { Text = o[1], Width = 520, Height = id == null ? 30 : 52, TextAlign = ContentAlignment.MiddleCenter }; b.Click += (s, e) => { got = id; f.Close(); }; p.Controls.Add(b); if (id == null) f.CancelButton = b; }
+            p.Controls.Add(new Label { AutoSize = true, MaximumSize = new Size(600, 0), Margin = new Padding(3, 3, 3, 10), Text = "This gets the free program CKAN and lets it put the mods into\n" + Target + "\n\nEvery mod comes from its own author's page." + (Is == Way.Into ? "" : " Your own KSP is not touched.") + " Mods that are there already stay as they are." });
+            foreach (string[] o in new[] { new[] { ALL_OF_IT, "Everything it is played and tested with\nfull look, flames, sound, cockpits, tools, many parts   (download about 7 GB, 18 GB on the disk)" }, new[] { FULL, "Full look\nclouds, air, light, rocks, grass and trees   (download about 5 GB, 12 GB on the disk)" }, new[] { SMALL, "Smaller download\nclouds, air and light, plain ground   (download about 0.7 GB, 2 GB on the disk)" }, new[] { NEEDED_ONLY, "Only what it cannot do without\nno clouds, no haze   (download about 0.5 GB, 1.5 GB on the disk)" }, new[] { null, "Cancel" } })
+            { string id = o[0]; var b = new Button { Text = o[1], Width = 600, Height = id == null ? 30 : 52, TextAlign = ContentAlignment.MiddleCenter }; b.Click += (s, e) => { got = id; f.Close(); }; p.Controls.Add(b); if (id == null) f.CancelButton = b; }
             f.ShowDialog(this);
         }
         return got;
@@ -64,17 +88,27 @@ partial class KCSetup
     static readonly Regex Progress = new Regex(@"^\s*(.*?)\s*left - (\d+)%\s*$");
     void GetMods(string game, string set)
     {
-        int want = set == FULL ? 7 : set == SMALL ? 3 : 1; var l = new List<string>(); if (!Any(game, "RSS-Textures/*")) l.Add(set == FULL ? "RSSTextures8192" : "RSSTextures4096");      // (CKAN asks for the size otherwise)
+        bool all = set == ALL_OF_IT; if (all) set = FULL; int want = set == FULL ? 7 : set == SMALL ? 3 : 1; var l = new List<string>(); if (!Any(game, "RSS-Textures/*")) l.Add(set == FULL ? "RSSTextures8192" : "RSSTextures4096");      // (CKAN asks for the size otherwise)
         for (int i = 0; i < PACK.GetLength(0); i++) if ((want & int.Parse(PACK[i, 2])) != 0 && !Any(game, PACK[i, 1])) l.Add(PACK[i, 0]);
-        Say("\nThe mods for " + game); if (l.Count == 0 && Missing(game).Count == 0) { Say("They are all there already.", OK); return; }
+        Say("\nThe mods for " + game); if (l.Count == 0 && !all && Missing(game).Count == 0) { Say("They are all there already.", OK); return; }
         if (Running("KSP_x64", "KSP")) throw new SetupStop("KSP is running. Close it, then try again."); if (Admin()) throw new SetupStop("CKAN does not work with administrator rights. Close this setup and start it normally (double click, not \"Run as administrator\"), or use CKAN yourself: see MODS.md.");
-        long free = Win.Free(game), need = (set == FULL ? 12L : 3L) << 30; if (free >= 0 && free < need) throw new SetupStop("The mods need about " + GB(need) + " but only " + GB(free) + " are free on " + Path.GetPathRoot(game) + ".");
+        long free = Win.Free(game), need = (all ? 18L : set == FULL ? 12L : 3L) << 30; if (free >= 0 && free < need) throw new SetupStop("The mods need about " + GB(need) + " but only " + GB(free) + " are free on " + Path.GetPathRoot(game) + ".");
         string exe = Path.Combine(Home, "ckan.exe"); try { Fetch(CKAN_EXE, exe + ".new", null, "CKAN"); File.Delete(exe); File.Move(exe + ".new", exe); } catch (Exception) { if (!File.Exists(exe)) throw; Say("  (the CKAN from last time is used)"); }
         string at = " --headless --gamedir \"" + game.TrimEnd('\\') + "\""; Say("Getting the list of mods"); if (Ckan(exe, "update" + at) != 0) throw new SetupStop("CKAN could not get its list of mods. " + HELP);
         if (l.Count > 0) { Say("Getting: " + string.Join(", ", l)); if (Ckan(exe, "install --no-recommends" + at + " " + string.Join(" ", l)) != 0) throw new SetupStop("CKAN could not put them in (its reason is above). " + HELP); }
         // long burns in time warp: nice to have, and its server is often away: nothing else hangs on it
         if (set == FULL && !Any(game, "PersistentThrust/*") && Ckan(exe, "install --no-recommends" + at + " PersistentThrust") != 0) Say("PersistentThrust did not come. It is not needed: get it with CKAN later if you like.", NOTE);
-        var not = new List<string>(); for (int i = 0; i < PACK.GetLength(0); i++) if ((want & int.Parse(PACK[i, 2])) != 0 && !Any(game, PACK[i, 1])) not.Add(PACK[i, 0]); if (not.Count > 0) throw new SetupStop("These did not arrive: " + string.Join(", ", not) + ". Try again, or get them with CKAN yourself."); Say("The mods are in.", OK);
+        var not = new List<string>(); for (int i = 0; i < PACK.GetLength(0); i++) if ((want & int.Parse(PACK[i, 2])) != 0 && !Any(game, PACK[i, 1])) not.Add(PACK[i, 0]); if (not.Count > 0) throw new SetupStop("These did not arrive: " + string.Join(", ", not) + ". Try again, or get them with CKAN yourself.");
+        if (all) More(exe, at, game); Say("The mods are in.", OK);
+    }
+    static bool There(string game, string what) { string p = Path.Combine(game, "GameData", what); return Directory.Exists(p) || File.Exists(p); }
+    void More(string exe, string at, string game)
+    {
+        var l = new List<string>(); for (int i = 0; i < MORE.GetLength(0); i++) if (!There(game, MORE[i, 1])) l.Add(MORE[i, 0]); if (l.Count == 0) return;
+        Say("And the rest: " + l.Count + " more"); if (Ckan(exe, "install --no-recommends" + at + " " + string.Join(" ", l)) == 0) return;
+        Say("One of them stopped all the others. Now one after the other: this takes a while."); var not = new List<string>();
+        for (int i = 0; i < MORE.GetLength(0); i++) if (!There(game, MORE[i, 1]) && Ckan(exe, "install --no-recommends" + at + " " + MORE[i, 0]) != 0) not.Add(MORE[i, 0]);
+        if (not.Count > 0) Say("Left out: " + string.Join(", ", not) + ". Kerbal Cosmos does not need them. Get them with CKAN later if you like.", NOTE);
     }
     const string HELP = "What was downloaded is kept, so just try again. When a CKAN window is open for this game, close it first.";
     int Ckan(string exe, string what)
