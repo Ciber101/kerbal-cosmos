@@ -214,11 +214,15 @@ The important ones are behind the galaxy button in the toolbar. All of them are 
 
 ## Change it, improve it, share it
 
-Kerbal Cosmos is open source under the [MIT License](LICENSE): **anyone may change it, build on it and share their own version**, for free or not,
-without asking. Only the license text has to stay with it. All of the source code is here, in `source` and `setup`.
+Kerbal Cosmos is free software under the [GNU General Public License, version 3](LICENSE) or later: **anyone may use it, change it, build on it and
+share their own version**, without asking. All of the source code is here, in `source` and `setup`.
+
+**The one condition: it stays open.** Whoever shares a changed version has to share its source code too, under the same license, and say what was
+changed. So every improvement can come back to everybody. What you change only for yourself you need not show anyone.
 
 * Something is broken or could be better? Open an [issue](https://github.com/Ciber101/kerbal-cosmos/issues).
 * You made it better? Send a pull request, or keep your own fork.
+* It may be used together with KSP, Unity and other mods, whatever their licenses are (see [NOTICE.md](NOTICE.md)).
 * The license covers what is in this repository. KSP, SpaceEngine and its data, and the other mods belong to their makers and have their own terms:
   do not put any of them into your version.
 
