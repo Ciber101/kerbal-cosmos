@@ -34,6 +34,7 @@ The mods the setup can get for you: button **Get the mods...** (step 5 below).
 | **Module Manager** | CKAN, free |
 | **Harmony 2** | CKAN, free |
 | Room on the disk for a second copy of your KSP plus 3 GB, and up to 18 GB more for the mods | |
+| Memory: 16 GB, better 32 GB with all the mods | KSP with the full set of mods was seen using about 10 GB by itself, on one PC. With less memory take the **Smaller download** in step 5. |
 
 
 **Where the mods go:** does your KSP have them already? Then they are copied along. If not, they go into the **new** game that
