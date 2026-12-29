@@ -116,6 +116,7 @@ namespace KerbalCosmos
             st = 0x9E3779B97F4A7C15UL ^ ((ulong)key * 0xBF58476D1CE4E5B9UL) ^ ((ulong)key >> 29); if (st == 0) st = 1; for (int k = 0; k < 4; k++) U();
             double z = 2 * U() - 1, ph = 2 * Math.PI * U(), rr = Math.Sqrt(1 - z * z); s.n = new Vector3d(rr * Math.Cos(ph), rr * Math.Sin(ph), z);
             s.u = Math.Abs(s.n.z) < 0.9 ? Vector3d.Cross(s.n, new Vector3d(0, 0, 1)).normalized : Vector3d.Cross(s.n, new Vector3d(1, 0, 0)).normalized; s.v = Vector3d.Cross(s.n, s.u);
+            ConfigNode own = OwnOf(key); if (own != null) { Own(s, own); if (s.bodies.Count > 0) { Grounds(s); return s; } }
             string real = KnownOf(key);
             if (real != null)
             {

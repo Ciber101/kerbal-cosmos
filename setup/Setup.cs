@@ -6,6 +6,7 @@
 //                --no-saves   --keep-clashes   --no-shortcut   --force (build the data again)   --remove (takes the mod out of --into / --update)
 //                --auto  starts at once, closes when all is well       --batch  the same without any question (exit code 0: well, 1: wrong, 2: stopped)
 //                --mods everything|full|small|needed    gets the other mods as well (Mods.cs), into the new game or the one to update
+//                --switch <version> --game <folder> --wait-for <process> --before <version> --start     changing the version (Versions.cs)
 //                --stop-after <n>  breaks a copy off after n files (for tests)
 // Build: build.sh (mcs, and windres for the icon and the manifest: without one Windows takes everything called "Setup" for an installer
 // and asks for administrator rights).
@@ -68,14 +69,15 @@ partial class KCSetup : Form
         Row(r++, lKsp, ksp, bKsp, "The folder with KSP_x64.exe in it"); Row(r++, lSe, se, bSe, "The SpaceEngine folder (with \"data\" and \"system\" in it)"); Row(r++, lDest, dest, bDest, "The folder for the new game (new or empty)");
         var c = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 4, 0, 0) }; c.Controls.AddRange(new Control[] { saves, icon, anew, fit }); Line(r++, c); Line(r++, room);
         log.ReadOnly = true; log.Dock = DockStyle.Fill; log.Font = new Font("Consolas", 9.5f); log.BackColor = Color.White; log.DetectUrls = true; log.LinkClicked += (s, e) => { try { Process.Start(e.LinkText); } catch (Exception) { } }; table.Controls.Add(log, 0, r); table.SetColumnSpan(log, 3); table.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); r++;
-        var b = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 6, 0, 0) }; b.Controls.AddRange(new Control[] { go, check, play, mods, models, away, bar, status }); Line(r++, b); Controls.Add(table); AcceptButton = go; play.Visible = models.Visible = away.Visible = mods.Visible = false; mods.Click += (s, e) => Mods();
+        var b = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 6, 0, 0) }; b.Controls.AddRange(new Control[] { go, check, play, mods, versions, models, away, bar, status }); Line(r++, b); Controls.Add(table); AcceptButton = go; play.Visible = models.Visible = away.Visible = mods.Visible = false; versions.Visible = false; versions.Click += (s, e) => { if (!busy) Versions(); }; mods.Click += (s, e) => Mods();
         go.Click += (s, e) => { if (busy) Break(); else Start(false); }; check.Click += (s, e) => { if (!busy) Checks(true); }; away.Click += (s, e) => { if (!busy) Start(true); }; play.Click += (s, e) => Play(); models.Click += (s, e) => Models();
         look.Tick += (s, e) => { look.Stop(); if (!busy) Checks(true); }; EventHandler again = (s, e) => { if (!filling) { look.Stop(); look.Start(); } }; saves.CheckedChanged += again; fit.CheckedChanged += again;
         foreach (RadioButton x in new[] { wNew, wUp, wInto }) x.CheckedChanged += (s, e) => { if (((RadioButton)s).Checked) { Mode(); again(s, e); } };
         Shown += (s, e) =>
         {
             try { Directory.CreateDirectory(Home); file = new StreamWriter(Path.Combine(Home, "setup.log"), false, new UTF8Encoding(false)) { AutoFlush = true }; } catch (Exception) { }
-            Begin2(); look.Stop(); Checks(true); if (auto) Start(Has("--remove"));
+            Begin2(); look.Stop(); Version to = KCReleases.Parse(Arg("--switch")); if (to != null) { int id; int.TryParse(Arg("--wait-for") ?? "", out id); Switch(Arg("--game"), to, Has("--start"), id); return; }
+            if (auto) WaitShort(); Checks(true); if (auto) Start(Has("--remove"));
         };
         FormClosing += (s, e) =>
         {
@@ -187,7 +189,7 @@ partial class KCSetup : Form
             else { string st = GameCopy.State(t), had; bool half = st == "copying"; saves.Enabled = !half; if (st == "done") line(false, "There is a finished Kerbal Cosmos game in this folder: take the second choice to update it, or another folder."); if (half) { note("A copy was begun here and not finished. Press the button and it goes on."); bool f = filling; filling = true; if (GameCopy.Mark(t).TryGetValue("saves", out had)) saves.Checked = had == "yes"; filling = f; } if (t.IndexOf("OneDrive", IC) >= 0) note("This folder is in OneDrive, which would upload the whole game. Another place is better."); if (st != "done") Measure(k, t); }
         }
         else if (scan != null) { scan.Stop = true; scan = null; }
-        if (speak) Say(ready != null && ModVersion(Path.Combine(ready, "GameData", "KerbalCosmos")) != null && w != Way.New ? "\nThis game has everything it needs." : ""); play.Visible = ready != null && Directory.Exists(Path.Combine(ready, "GameData", "KerbalCosmos", "Plugins")); models.Visible = made && s0 != null && Script(t) != null; mods.Visible = made && w != Way.New; return good;
+        if (speak) Say(ready != null && ModVersion(Path.Combine(ready, "GameData", "KerbalCosmos")) != null && w != Way.New ? "\nThis game has everything it needs." : ""); play.Visible = ready != null && Directory.Exists(Path.Combine(ready, "GameData", "KerbalCosmos", "Plugins")); models.Visible = made && s0 != null && Script(t) != null; mods.Visible = made && w != Way.New; versions.Visible = w != Way.New && t != null && KCReleases.Parse(ModVersion(ModOf(t))) != null; return good;
     }
 
     GameCopy Plan(string k, string t) { var c = new GameCopy(k, t) { Saves = saves.Checked, Skip = root }; if (fit.Visible && fit.Checked) foreach (string x in Clashes(k)) c.NotThese.Add(x); return c; }
@@ -213,6 +215,8 @@ partial class KCSetup : Form
 
     // ================================================================ the work
     volatile GameCopy copying;
+    /// <summary>The setup that called this one is on its way out, and so may KSP be.</summary>
+    static void WaitShort() { for (int i = 0; i < 20 && Running("KSP_x64", "KSP"); i++) Thread.Sleep(250); }
     void Kill() { try { if (child != null && !child.HasExited) child.Kill(); } catch (Exception) { } }
     void Break() { if (MessageBox.Show("Stop now? You can go on later where it was.", Text, MessageBoxButtons.YesNo) != DialogResult.Yes || !busy) return; stopping = true; if (copying != null) copying.Stop = true; Kill(); Status("stopping..."); }
     static bool Running(params string[] names) { foreach (string n in names) try { if (Process.GetProcessesByName(n).Length > 0) return true; } catch (Exception) { } return false; }
@@ -228,11 +232,11 @@ partial class KCSetup : Form
         else
         {
             if (!Checks(true) || s == null && batch && !Has("--no-se")) { failed = 1; if (batch) { if (s == null) Say("STOPPED: no SpaceEngine (--no-se goes on without it)"); Close(); } return; }
-            if (s == null && !batch && MessageBox.Show("SpaceEngine was not found. Without it Kerbal Cosmos has no real stars, galaxies and nebulae.\n\nGo on without it? You can add it later: start this setup again and choose \"Update\".", Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            if (s == null && !batch && !Has("--no-se") && MessageBox.Show("SpaceEngine was not found. Without it Kerbal Cosmos has no real stars, galaxies and nebulae.\n\nGo on without it? You can add it later: start this setup again and choose \"Update\".", Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
             if (w == Way.Into && !auto && MessageBox.Show("This changes the KSP in\n" + t + "\n\nIts saved games are backed up first. Go on?", Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
         }
         GameCopy plan = w == Way.New && !remove ? scan != null && scanned && t.Equals(scan.To, IC) ? scan : Plan(k, t) : null; bool have = plan != null && plan == scan && scanned; if (!have && scan != null) scan.Stop = true; scan = null;
-        busy = true; stopping = false; foreach (Control c in new Control[] { check, away, anew, ksp, se, dest, bKsp, bSe, bDest, saves, fit, icon, wNew, wUp, wInto, play, models, mods }) c.Enabled = false; if (!auto) go.Text = "Stop"; else go.Enabled = false; Bar(-1);
+        busy = true; stopping = false; foreach (Control c in new Control[] { check, away, anew, ksp, se, dest, bKsp, bSe, bDest, saves, fit, icon, wNew, wUp, wInto, play, models, mods, versions }) c.Enabled = false; if (!auto) go.Text = "Stop"; else go.Enabled = false; Bar(-1);
         worker = new Thread(() =>
         {
             string wrong = null; bool admin = false, stopped = false;
@@ -242,8 +246,8 @@ partial class KCSetup : Form
                 if (remove) Remove(t, s, clean);
                 else
                 {
-                    if (plan != null) CopyGame(plan, have); else { string b = GameCopy.Backup(t, x => { }); if (b != null) Say("Backup of the saved games: " + b); }
-                    PutIn(t, s, force); if (plan != null) { GameCopy.SetMark(t, "done", plan.From, plan.Saves); Remember(t); if (link) Shortcut(t); } else if (GameCopy.State(t) != null) Remember(t);
+                    if (plan != null) CopyGame(plan, have); else { string was = ModVersion(ModOf(t)), b = GameCopy.Backup(t, x => { }); if (b != null) { if (was != null) File.WriteAllText(Path.Combine(b, "version.txt"), was); Say("Backup of the saved games: " + b); } }
+                    PutIn(t, s, force); Version bef = KCReleases.Parse(Arg("--before")); Keep(bef); OlderSaves(t, KCReleases.Parse(ModVersion(ModOf(t))), bef); if (plan != null) { GameCopy.SetMark(t, "done", plan.From, plan.Saves); Remember(t); if (link) Shortcut(t); } else if (GameCopy.State(t) != null) Remember(t);
                     string set = Arg("--mods"); if (set == ALL_OF_IT || set == FULL || set == SMALL || set == NEEDED_ONLY) GetMods(t, set); else if (set != null) throw new SetupStop("--mods needs one of: everything, full, small, needed");
                 }
             }
@@ -268,7 +272,7 @@ partial class KCSetup : Form
 
     void End(string wrong, bool stopped, bool admin, bool remove, string t, Way w)
     {
-        busy = false; child = null; Bar(-2); Status(""); foreach (Control c in new Control[] { go, check, away, anew, ksp, se, dest, bKsp, bSe, bDest, saves, fit, icon, wNew, wUp, wInto, play, models, mods }) c.Enabled = true; failed = wrong != null ? 1 : stopped ? 2 : 0; Mode();
+        busy = false; child = null; Bar(-2); Status(""); foreach (Control c in new Control[] { go, check, away, anew, ksp, se, dest, bKsp, bSe, bDest, saves, fit, icon, wNew, wUp, wInto, play, models, mods, versions }) c.Enabled = true; failed = wrong != null ? 1 : stopped ? 2 : 0; Mode();
         if (stopped)
         {
             Say("\nStopped. Press the button to go on."); if (!batch && w == Way.New && GameCopy.State(t) == "copying" && MessageBox.Show("Keep what was copied so far, so that you can go on later?\n\n\"No\" deletes the unfinished copy in " + t + ". Your own KSP is not touched.", Text, MessageBoxButtons.YesNo) == DialogResult.No) { try { Cursor = Cursors.WaitCursor; GameCopy.Clean(t); Say("The unfinished copy is deleted."); } catch (Exception e) { Say("STOPPED: " + e.Message); } Cursor = Cursors.Default; }
@@ -278,7 +282,7 @@ partial class KCSetup : Form
             Say("\nSTOPPED: " + wrong); Say((w == Way.New ? "Your own KSP has not been changed. " : "") + "When it is solved press the button again: it goes on where it was.\nThis text is also in " + Path.Combine(Home, "setup.log"));
             if (admin && !batch && MessageBox.Show("Windows does not let the setup write into this KSP. Start it again as administrator?", Text, MessageBoxButtons.YesNo) == DialogResult.Yes)
                 try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--into \"" + t.TrimEnd('\\') + "\" --se \"" + se.Text.TrimEnd('\\') + "\"" + (remove ? "" : " --auto")) { UseShellExecute = true, Verb = "runas" }); auto = true; } catch (Exception) { return; }
-            else if (!batch) return;
+            else if (!batch) { if (Has("--before") && ModVersion(ModOf(t)) == Arg("--before")) Say("The game still has version " + Arg("--before") + " and can be used as before.", NOTE); return; }
         }
         else if (!remove)
         {
@@ -289,6 +293,7 @@ partial class KCSetup : Form
             else Say("\nPress \"Start the game\"" + (w == Way.New && icon.Checked ? " or the icon \"" + LinkName(t) + "\" on your desktop" : "") + ". The first start takes some minutes longer than later ones.", OK);
             Say("In flight press F7 to leave your craft and fly to any star. The star button in KSP's toolbar has the help and the settings."); play.Visible = miss.Count == 0; mods.Visible = true; models.Visible = Script(t) != null; look.Stop();
         }
+        if (auto && Has("--start") && wrong == null && !stopped && !remove) { Watch(t, KCReleases.Parse(Arg("--before"))); return; }
         if (auto) Close();
     }
 

@@ -107,16 +107,35 @@ partial class KCSetup
             Dictionary<string, string> now = Values(cfg), then = Values(shipped), own = Values(mine); bool any = false; string w; foreach (KeyValuePair<string, string> v in now) if (then.TryGetValue(v.Key, out w) && w != v.Value) { own[v.Key] = v.Value; any = true; }
             if (any) File.WriteAllText(mine, "// Your own settings: they go before those in Settings.cfg and stay when Kerbal Cosmos is updated.\r\nKC_SETTINGS\r\n{\r\n" + string.Concat(own.Select(v => "\t" + v.Key + " = " + v.Value + "\r\n")) + "}\r\n");
         }
-        string[] old = File.Exists(list) ? File.ReadAllLines(list) : new string[0]; var files = new List<string>();
-        foreach (string f in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
+        string[] old = File.Exists(list) ? File.ReadAllLines(list) : new string[0]; var files = new List<string>(); string work = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(dst)), "KerbalCosmos_update"), fresh = Path.Combine(work, "new"), was = Path.Combine(work, "old");
+        // all new files are laid out and compared first; only then they change places with the old ones, and if anything goes wrong the old ones come back
+        Undo(work, dst); foreach (string f in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
         {
-            string r = f.Substring(src.Length).TrimStart('\\', '/').Replace('\\', '/'); if (r.StartsWith("PluginData/") && !r.StartsWith("PluginData/Shaders/") && !r.EndsWith(".dll") && !r.EndsWith(".png")) continue;                         // (data made by a setup in this very folder)
-            string to = Path.Combine(dst, r.Replace('/', Path.DirectorySeparatorChar)); Directory.CreateDirectory(Path.GetDirectoryName(to)); if (File.Exists(to)) File.SetAttributes(to, FileAttributes.Normal);
-            using (FileStream i = File.OpenRead(f)) using (FileStream o = File.Create(to)) i.CopyTo(o); files.Add(r);                                                                                            // (as a stream: without Windows' mark "from the internet")
+            string r = f.Substring(src.Length).TrimStart('\\', '/').Replace('\\', '/'); if (!Ships(r)) continue; string to = Path.Combine(fresh, r.Replace('/', Path.DirectorySeparatorChar)); Directory.CreateDirectory(Path.GetDirectoryName(to));
+            using (FileStream i = File.OpenRead(f)) using (FileStream o = File.Create(to)) { i.CopyTo(o); o.Flush(true); } if (Sha(f) != Sha(to)) throw new IOException(r + " was not copied right. The disk may have a fault."); files.Add(r);                 // (as a stream: without Windows' mark "from the internet")
         }
-        foreach (string r in old) if (r != "" && !r.Contains("..") && !files.Contains(r)) { string f = Path.Combine(dst, r.Replace('/', Path.DirectorySeparatorChar)); if (File.Exists(f)) File.Delete(f); }
-        File.WriteAllLines(list, files); if (File.Exists(cfg)) File.Copy(cfg, shipped, true); Thread.Sleep(300);
-        foreach (string r in files) if (!File.Exists(Path.Combine(dst, r.Replace('/', Path.DirectorySeparatorChar)))) throw new Exception(r + " has vanished right after it was copied. A virus scanner may have taken it: allow the folder " + dst + " there, then press the button again.");
+        File.WriteAllLines(Path.Combine(work, "going.txt"), files);
+        try
+        {
+            foreach (string r in files) { string n = r.Replace('/', Path.DirectorySeparatorChar), to = Path.Combine(dst, n), b = Path.Combine(was, n); Directory.CreateDirectory(Path.GetDirectoryName(to)); if (File.Exists(to)) { File.SetAttributes(to, FileAttributes.Normal); Directory.CreateDirectory(Path.GetDirectoryName(b)); File.Move(to, b); } File.Move(Path.Combine(fresh, n), to); }
+            foreach (string r in old) if (r != "" && !r.Contains("..") && !r.Contains(":") && !files.Contains(r)) { string n = r.Replace('/', Path.DirectorySeparatorChar), f = Path.Combine(dst, n), b = Path.Combine(was, n); if (File.Exists(f)) { File.SetAttributes(f, FileAttributes.Normal); Directory.CreateDirectory(Path.GetDirectoryName(b)); File.Move(f, b); } }
+            Thread.Sleep(300); foreach (string r in files) if (!File.Exists(Path.Combine(dst, r.Replace('/', Path.DirectorySeparatorChar)))) throw new Exception(r + " has vanished right after it was copied. A virus scanner may have taken it: allow the folder " + dst + " there, then press the button again.");
+        }
+        catch (Exception) { Undo(work, dst); throw; }
+        File.Delete(Path.Combine(work, "going.txt")); File.WriteAllLines(list, files); if (File.Exists(cfg)) File.Copy(cfg, shipped, true); try { DropDir(work); } catch (Exception) { }
+    }
+    /// <summary>What of the mod's folder comes with the mod (the rest of PluginData is made on this PC).</summary>
+    static bool Ships(string r) { return !r.StartsWith("PluginData/") || r.StartsWith("PluginData/Shaders/") || r.EndsWith(".dll") || r.EndsWith(".png"); }
+    /// <summary>An exchange of files that was not finished (also one cut off by a power failure) is taken back.</summary>
+    static void Undo(string work, string dst)
+    {
+        string going = Path.Combine(work, "going.txt"), was = Path.Combine(work, "old"), fresh = Path.Combine(work, "new");
+        if (File.Exists(going))
+        {
+            foreach (string r in File.ReadAllLines(going)) { if (r == "" || r.Contains("..") || r.Contains(":")) continue; string n = r.Replace('/', Path.DirectorySeparatorChar); if (!File.Exists(Path.Combine(fresh, n)) && File.Exists(Path.Combine(dst, n))) File.Delete(Path.Combine(dst, n)); }
+            if (Directory.Exists(was)) foreach (string f in Directory.GetFiles(was, "*", SearchOption.AllDirectories)) { string to = Path.Combine(dst, f.Substring(was.Length).TrimStart('\\', '/')); Directory.CreateDirectory(Path.GetDirectoryName(to)); if (File.Exists(to)) File.Delete(to); File.Move(f, to); } File.Delete(going);
+        }
+        DropDir(work);
     }
     static Dictionary<string, string> Values(string f)
     {
@@ -159,7 +178,7 @@ partial class KCSetup
             try
             {
                 Say("  downloading " + name + (n > 1 ? " (once more)" : "")); var q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "KerbalCosmosSetup"; q.Timeout = q.ReadWriteTimeout = 30000; if (q.Proxy != null) q.Proxy.Credentials = CredentialCache.DefaultCredentials;
-                using (WebResponse r = q.GetResponse()) using (Stream i = r.GetResponseStream()) using (FileStream o = File.Create(to)) { var b = new byte[1 << 16]; long all = r.ContentLength, have = 0; int k, was = -1; while ((k = i.Read(b, 0, b.Length)) > 0) { o.Write(b, 0, k); have += k; int pc = all > 0 ? (int)(100 * have / all) : -1; if (pc != was) Bar(was = pc); } if (all > 0 && have != all) throw new WebException("the connection broke off"); }
+                using (WebResponse r = q.GetResponse()) { if (url.StartsWith("https:") && r.ResponseUri.Scheme != "https") throw new Exception("The download of " + name + " was led to an address that is not safe."); using (Stream i = r.GetResponseStream()) using (FileStream o = File.Create(to)) { var b = new byte[1 << 16]; long all = r.ContentLength, have = 0; int k, was = -1; while ((k = i.Read(b, 0, b.Length)) > 0) { o.Write(b, 0, k); have += k; int pc = all > 0 ? (int)(100 * have / all) : -1; if (pc != was) Bar(was = pc); } if (all > 0 && have != all) throw new WebException("the connection broke off"); } }
                 Bar(-1); if (sha != null && Sha(to) != sha) throw new WebException("the file did not arrive whole"); return;
             }
             catch (WebException e) { Bar(-1); if (n == 3) throw new Exception("The download of " + name + " failed (" + e.Message + "). The first run needs the internet: look at the connection and the firewall, then press the button again."); Thread.Sleep(2000 * n); }

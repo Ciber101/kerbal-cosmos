@@ -69,3 +69,9 @@ Only the mods are missing in a game that is made already? `--batch --update "<fo
   band of the Milky Way look plain.
 * To get rid of everything: delete the folder of the new game. Their own KSP is as it was.
 * Problems: `<new game>\KSP.log`, and https://github.com/Ciber101/kerbal-cosmos/issues
+
+## Later
+
+* **Galaxies up close** need SpaceEngine's own models, once. Put `PluginData/KerbalCosmos_ModelHarvest.se` into `SpaceEngine/addons/scripts` (ask the player first), let the player start SpaceEngine, press ~ and type `run KerbalCosmos_ModelHarvest`, and wait 30 to 60 minutes. On Linux run `setup.py` again afterwards: it copies the models from Proton's folder to where KSP sees them.
+* **Updates**: the game's main menu offers them. By command line: `"Kerbal Cosmos Setup.exe" --switch <version> --game "<game folder>" --batch` with KSP closed. It downloads, checks, backs up the saved games and changes the version; an older version works the same way.
+* The player wants something changed: see [CHANGE-IT-WITH-AI.md](CHANGE-IT-WITH-AI.md) and [OWN-SYSTEMS.md](OWN-SYSTEMS.md).

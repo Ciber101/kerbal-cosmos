@@ -69,9 +69,13 @@ the home planets (you can keep those with a tick). The new game does not use Ste
 **Your saved games** are copied too, the originals stay where they are. If your KSP has no Real Solar System, take the tick
 away and start fresh: the real Earth is ten times larger than Kerbin, and a craft that was near Kerbin would be inside it.
 
-**Update:** download the new version and start its setup. It finds your Kerbal Cosmos game and updates it in place. Your
-settings, names and places stay, and the saved games are backed up first (the last three backups are kept, in
-`saves_backup_KerbalCosmos`). Do the same after an update of SpaceEngine.
+**Update:** when there is a new version, KSP's main menu says so. Press **Update**: KSP closes, your saved games are backed up, the new version is put in
+and KSP starts again. The same window (the small button at the bottom left) has a list of all versions, so you can go back if a new one gives you trouble; so
+does **Versions...** in the setup, which works even when KSP does not start. Your settings, places and the other mods stay. The game only asks GitHub which
+versions there are and sends nothing about you; the tick in that window turns it off.
+
+*From 1.0.3 or older, by hand or on Linux:* download the new version, start its setup and choose "Update" (on Linux: copy the mod over the old one and run
+`setup.py` again). Start the setup and choose "Update" after an update of SpaceEngine too.
 
 **Uninstall:** delete the folder of the new game, the icon on the desktop and `%LOCALAPPDATA%\KerbalCosmos`.
 
@@ -88,6 +92,9 @@ SpaceEngine makes its 3D models of galaxies and nebulae while it shows them, and
 these. Until they are there, galaxies up close and the band of the Milky Way are missing or plain. The button **Galaxies up close...** in the setup explains
 how to let SpaceEngine make them all (30 to 60 minutes on its own). It asks before it puts one small script file into
 SpaceEngine's folder. That is the only thing Kerbal Cosmos ever writes there.
+
+*On Linux:* copy `KerbalCosmos_ModelHarvest.se` from `GameData/KerbalCosmos/PluginData` into `SpaceEngine/addons/scripts`, start SpaceEngine, press ~ and type
+`run KerbalCosmos_ModelHarvest`. When it is back at the Earth run `setup.py` again: it brings the models over to KSP.
 
 ## Playing
 
@@ -173,6 +180,8 @@ The important ones are behind the galaxy button in the toolbar. All of them are 
 | What you see | What to do |
 |---|---|
 | No stars, or the game says that the star data is missing | Start the setup, choose Update, look at what it says. |
+| Stars, but no galaxies up close | SpaceEngine has not made its galaxy models yet: see "Galaxies up close" above. On Linux run `setup.py` once more afterwards. |
+| A new version gives trouble | Start the setup, choose "Update a Kerbal Cosmos game", press "Versions..." and take the one you had. |
 | KSP stops while loading, or there is no Earth | A required mod is missing: start the setup and press "Check again". |
 | The setup says a file has vanished or cannot be read | A virus scanner took it. Allow the folder of the new game and `%LOCALAPPDATA%\KerbalCosmos` there, then press the button again. |
 | The setup cannot download Python | Look at the connection and the firewall. Or install Python 3 from python.org yourself, type `python -m pip install numpy pillow`, and press the button again. |
@@ -187,6 +196,7 @@ The important ones are behind the galaxy button in the toolbar. All of them are 
 * Planets of other stars are made up, except for the stars themselves: they follow what is known about planets in general.
 * No contracts at other stars.
 * Mods that change the home planets (Outer Planets Mod, JNSQ and others) do not go together with it.
+* KSP 1.13 ("KSP Retooled", made by fans) has not been tried. Use KSP 1.12.5.
 * It needs Real Solar System. There is no version for the stock Kerbin system.
 
 ### Known problems
@@ -222,6 +232,8 @@ share their own version**, without asking. All of the source code is here, in `s
 changed. So every improvement can come back to everybody. What you change only for yourself you need not show anyone.
 
 * Something is broken or could be better? Open an [issue](https://github.com/Ciber101/kerbal-cosmos/issues).
+* **Your own planets** need only a small text file: [OWN-SYSTEMS.md](OWN-SYSTEMS.md).
+* **Not a programmer?** Let your AI agent do it: [CHANGE-IT-WITH-AI.md](CHANGE-IT-WITH-AI.md).
 * You made it better? Send a pull request, or keep your own fork.
 * It may be used together with KSP, Unity and other mods, whatever their licenses are (see [NOTICE.md](NOTICE.md)).
 * The license covers what is in this repository. KSP, SpaceEngine and its data, and the other mods belong to their makers and have their own terms:

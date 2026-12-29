@@ -88,4 +88,6 @@ from EVE Redux.
 * Everything that moves or replaces the home planets: KSRSS, JNSQ, Galileo's Planet Pack, Outer Planets Mod, Beyond Home,
   Minor Planets Expansion, Sigma Dimensions and others. The setup leaves the ones it knows out of the new game (you can
   keep them with a tick). In your own KSP they stay.
+* Realism Overhaul and RP-1 have never been tried with it. The warp drive parts have no settings for them.
+* Blackrack's volumetric clouds: version 5 works (tried with its March 2026 build). It is not needed.
 * Principia has never been tried with it. It moves planets by its own physics, so do not expect it to work.

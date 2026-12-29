@@ -26,19 +26,19 @@ P
 </assembly>
 P
   printf '1 ICON "%s"\n1 24 "%s"\n' "$T/kc.ico" "$T/kc.manifest" > "$T/kc.rc"; "${WINDRES:-x86_64-w64-mingw32-windres}" -O res "$T/kc.rc" "$T/kc.res"
-  mcs -sdk:4.6.1-api -target:winexe -optimize+ -win32res:"$T/kc.res" -out:"setup/Kerbal Cosmos Setup.exe" -r:System.Windows.Forms -r:System.Drawing -r:System.IO.Compression -r:System.IO.Compression.FileSystem setup/Setup.cs setup/Copy.cs setup/Install.cs setup/Mods.cs
+  mcs $KCDEF -sdk:4.6.1-api -target:winexe -optimize+ -win32res:"$T/kc.res" -out:"setup/Kerbal Cosmos Setup.exe" -r:System.Windows.Forms -r:System.Drawing -r:System.IO.Compression -r:System.IO.Compression.FileSystem setup/Setup.cs setup/Copy.cs setup/Install.cs setup/Mods.cs setup/Versions.cs source/Shared/KCReleases.cs
   rm -rf "$T"; echo "built setup/Kerbal Cosmos Setup.exe"
 }
 if [ "$1" = setup ]; then build_setup; exit 0; fi
 OUT="${2:-GameData/KerbalCosmos}"; P="$OUT/Plugins"; mkdir -p "$P" "$OUT/PluginData/Shaders"
 H="$M/0Harmony.dll"; [ -f "$H" ] || H="$M/../../GameData/000_Harmony/0Harmony.dll"
-U="UnityEngine UnityEngine.CoreModule UnityEngine.IMGUIModule UnityEngine.ParticleSystemModule UnityEngine.InputLegacyModule UnityEngine.TextRenderingModule UnityEngine.PhysicsModule UnityEngine.AnimationModule UnityEngine.ImageConversionModule UnityEngine.UI UnityEngine.UIModule UnityEngine.ScreenCaptureModule UnityEngine.AudioModule"
+U="UnityEngine UnityEngine.CoreModule UnityEngine.IMGUIModule UnityEngine.ParticleSystemModule UnityEngine.InputLegacyModule UnityEngine.TextRenderingModule UnityEngine.PhysicsModule UnityEngine.AnimationModule UnityEngine.ImageConversionModule UnityEngine.UI UnityEngine.UIModule UnityEngine.ScreenCaptureModule UnityEngine.AudioModule UnityEngine.UnityWebRequestModule"
 R="-r:$M/Assembly-CSharp.dll -r:$H"; for d in $U; do R="$R -r:$M/$d.dll"; done
-F="-target:library -sdk:4.5 -unsafe -optimize+ -nowarn:618,612,414,649,169,219"
+F="$KCDEF -target:library -sdk:4.5 -unsafe -optimize+ -nowarn:618,612,414,649,169,219"
 python3 source/Terrain/gen_terrain.py source/Plugin && mv source/Plugin/kc_planet_terrain.hlsl "$OUT/PluginData/Shaders/"
 mcs $F -out:"$P/KerbalCosmos.Camera.dll" $R source/Camera/*.cs
 mcs $F -out:"$P/KerbalCosmos.Sky.dll" $R -r:"$P/KerbalCosmos.Camera.dll" source/Sky/*.cs
-mcs $F -out:"$P/KerbalCosmos.dll" $R -r:"$P/KerbalCosmos.Camera.dll" -r:"$P/KerbalCosmos.Sky.dll" source/Plugin/*.cs
+mcs $F -out:"$P/KerbalCosmos.dll" $R -r:"$P/KerbalCosmos.Camera.dll" -r:"$P/KerbalCosmos.Sky.dll" source/Plugin/*.cs source/Shared/*.cs
 EVE="$(dirname "$M")/../GameData/EnvironmentalVisualEnhancements/Plugins"; [ -n "$EVE_DIR" ] && EVE="$EVE_DIR"
 if [ -f "$EVE/Atmosphere.dll" ]; then mcs $F -out:"$P/KerbalCosmos.Clouds.dll" $R -r:"$P/KerbalCosmos.dll" -r:"$P/KerbalCosmos.Camera.dll" -r:"$EVE/Atmosphere.dll" -r:"$EVE/Utils.dll" -r:"$EVE/EVEManager.dll" source/Clouds/*.cs
 else echo "EVE not found (set EVE_DIR): KerbalCosmos.Clouds.dll not rebuilt"; fi

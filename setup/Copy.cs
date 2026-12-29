@@ -205,7 +205,7 @@ class GameCopy
         string s = Path.Combine(game, "saves"), top = Path.Combine(game, "saves_backup_KerbalCosmos"); if (!Directory.Exists(s) || Directory.GetFileSystemEntries(s).Length == 0) return null; string to = Path.Combine(top, DateTime.Now.ToString("yyyy-MM-dd_HHmmss", System.Globalization.CultureInfo.InvariantCulture));
         var c = new GameCopy(s, to) { all = true }; var way = new HashSet<string>(); c.Note = say; c.Walk(c.From, "", way, 0); if (Win.Free(game) < c.Bytes + (100L << 20)) throw new SetupStop("There is not enough room on the disk for a backup of your saved games (" + (c.Bytes >> 20) + " MB).");
         int e = Win.MakeDir(to); if (e != 0) throw new SetupStop(to + " cannot be made: " + Win.Why(e)); foreach (string d in c.dirs) Win.MakeDir(to + "\\" + d); foreach (Job j in c.jobs) if ((e = Win.Copy(j.Src, to + "\\" + j.Rel, null, ref c.cancel)) != 0) throw new SetupStop("The backup of your saved games failed at " + j.Rel + ": " + Win.Why(e));
-        string[] old = Directory.GetDirectories(top).Where(d => System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(d), @"^\d{4}-\d\d-\d\d_\d{6}$")).OrderBy(d => d, StringComparer.Ordinal).ToArray(); int bad = 0; for (int i = 0; i < old.Length - 3; i++) { Empty(old[i], ref bad); Win.DeleteDir(old[i]); }
+        string[] old = Directory.GetDirectories(top).Where(d => System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(d), @"^\d{4}-\d\d-\d\d_\d{6}$")).OrderBy(d => d, StringComparer.Ordinal).ToArray(); int bad = 0; for (int i = 0; i < old.Length - 5; i++) { Empty(old[i], ref bad); Win.DeleteDir(old[i]); }
         return to;
     }
 }

@@ -133,6 +133,31 @@ def write_harvest(se, out):
     log('  a script that lets SpaceEngine fly past %d objects: %s' % (len(visit), f))
 
 
+def steam_libraries(se):
+    """Steam's folders on Linux: the one SpaceEngine lies in, the usual ones, and the libraries named in them."""
+    home = os.path.expanduser('~'); tops = [os.path.dirname(os.path.dirname(os.path.dirname(se)))]
+    tops += [os.path.join(home, *p.split('/')) for p in ('.local/share/Steam', '.steam/steam', '.steam/root', '.var/app/com.valvesoftware.Steam/.local/share/Steam', '.var/app/com.valvesoftware.Steam/data/Steam', 'snap/steam/common/.local/share/Steam')]
+    for t in list(tops):
+        f = os.path.join(t, 'steamapps', 'libraryfolders.vdf')
+        if os.path.isfile(f): tops += re.findall(r'"path"\s+"([^"]+)"', open(f, encoding='utf-8', errors='replace').read())
+    return list(dict.fromkeys(os.path.realpath(t) for t in tops if os.path.isdir(os.path.join(t, 'steamapps'))))
+
+
+def bring_models(se, out):
+    """Linux: Proton gives every game a Windows of its own, so KSP cannot see what SpaceEngine has saved in its one. The models are copied
+    to where Kerbal Cosmos looks as well (PluginData/Models)."""
+    if os.name == 'nt': return
+    n = 0
+    for lib in steam_libraries(se):
+        for d in glob.glob(os.path.join(glob.escape(lib), 'steamapps', 'compatdata', '314650', 'pfx', 'drive_c', 'users', '*', 'AppData', 'Local', 'Cosmographic', 'SpaceEngine', 'models')):
+            for sub in ('galaxies', 'nebulae'):
+                for f in glob.glob(os.path.join(glob.escape(d), sub, '*.nm')):
+                    to = os.path.join(out, 'Models', sub, os.path.basename(f))
+                    if os.path.exists(to) and os.path.getsize(to) == os.path.getsize(f) and os.path.getmtime(to) >= os.path.getmtime(f): continue
+                    os.makedirs(os.path.dirname(to), exist_ok=True); shutil.copyfile(f, to + '.part'); os.replace(to + '.part', to); n += 1
+    if n: log('  %d galaxy and nebula models copied from the Windows that Proton made for SpaceEngine' % n)
+
+
 def models_saved(out):
     """The galaxy and nebula models SpaceEngine has saved on this PC, how many there are presets for, and whether the Milky Way is there."""
     have, milky = 0, False
@@ -188,6 +213,7 @@ def main():
             shutil.rmtree(tmp, ignore_errors=True)
     log('[4/4] galaxy and nebula models')
     write_harvest(se, out)
+    bring_models(se, out)
     n, of, milky = models_saved(out)
     log('  SpaceEngine has saved %d of its %d models on this PC so far%s.' % (n, of, '' if milky else ', the Milky Way is not one of them'))
     if n < 0.5 * of or not milky:
@@ -196,6 +222,7 @@ def main():
         log('  press "Galaxies up close..." in the setup. (By hand: copy the script named above into SpaceEngine/addons/scripts, start')
         log('  SpaceEngine, press ~ , type  run ' + SCRIPT + '  and leave it running until it is back at the Earth, 30 to 60 minutes.)')
         log('  SpaceEngine saves its models while it flies past everything; Kerbal Cosmos finds them the next time KSP starts.')
+        if os.name != 'nt': log('  On Linux run this program once more afterwards: it copies the models to where KSP can see them.')
     log('')
     log('done')
 
